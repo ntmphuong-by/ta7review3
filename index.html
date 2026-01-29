@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVIEW 3 (Full Content) - Global Success 9</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #c24d2c; /* Màu cam đất đậm */
+            --primary-light: #e67e22;
+            --bg: #fdf6e3;
+            --white: #ffffff;
+            --text: #2c3e50;
+            --success: #27ae60;
+            --error: #c0392b;
+            --border: #f0b27a;
+        }
+
+        body { font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; display: flex; height: 100vh; background: var(--bg); color: var(--text); overflow: hidden; }
+
+        /* SIDEBAR */
+        .sidebar { width: 300px; background: var(--white); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; z-index: 10; box-shadow: 2px 0 10px rgba(0,0,0,0.05); }
+        .brand { padding: 20px; background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; font-weight: 800; font-size: 1.2rem; display: flex; align-items: center; gap: 10px; }
+        .nav-scroll { flex: 1; overflow-y: auto; padding: 10px 0; }
+        .nav-item { padding: 12px 20px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid transparent; transition: 0.2s; color: #7f8c8d; font-weight: 600; font-size: 0.95rem; }
+        .nav-item:hover { background: #fae5d3; color: var(--primary); }
+        .nav-item.active { background: #f6ddcc; border-left-color: var(--primary); color: #a04000; font-weight: 700; }
+        .badge { font-size: 0.75rem; background: var(--white); padding: 2px 8px; border-radius: 12px; color: var(--primary); border: 1px solid var(--primary); }
+
+        /* CONTROLS */
+        .controls { padding: 15px; border-top: 1px solid var(--border); background: #fffaf0; }
+        .toggle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; cursor: pointer; user-select: none; }
+        .switch { width: 44px; height: 24px; background: #bdc3c7; border-radius: 20px; position: relative; transition: 0.3s; }
+        .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: white; border-radius: 50%; transition: 0.3s; box-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+        .toggle-row.active .switch { background: var(--success); }
+        .toggle-row.active .switch::after { transform: translateX(20px); }
+        
+        .action-btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s; font-size: 0.9rem; margin-top: 8px; }
+        .btn-check { background: var(--primary); color: white; box-shadow: 0 4px 0 #a04000; }
+        .btn-check:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #a04000; }
+        .btn-check:active { transform: translateY(0); box-shadow: none; }
+        .btn-reset { background: white; border: 1px solid #bdc3c7; color: var(--text); }
+        .btn-reset:hover { background: #f0f0f0; }
+
+        /* MAIN CONTENT */
+        .main { flex: 1; overflow-y: auto; padding: 30px; position: relative; scroll-behavior: smooth; }
+        .header-box { margin-bottom: 25px; border-bottom: 3px solid #f0b27a; padding-bottom: 15px; }
+        .unit-title { font-size: 1.8rem; font-weight: 800; color: var(--primary); margin: 0; }
+        .unit-sub { color: #7f8c8d; margin-top: 5px; font-size: 1.1rem; font-style: italic; }
+
+        /* READING/LISTENING BOX */
+        .content-box { background: white; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 30px; overflow: hidden; border: 1px solid var(--border); }
+        .box-header { background: #fef5e7; padding: 15px 20px; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #fae5d3; }
+        .box-body { padding: 25px; max-height: 400px; overflow-y: auto; font-size: 1.05rem; line-height: 1.7; color: #444; white-space: pre-line; text-align: justify; }
+        .play-btn { background: var(--success); color: white; border: none; padding: 6px 15px; border-radius: 20px; cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 5px; transition: 0.2s; }
+        .play-btn:hover { background: #219150; transform: scale(1.05); }
+        .vi-trans { display: block; font-size: 0.95rem; color: #c0392b; margin-top: 15px; padding-top: 15px; border-top: 1px dashed #e6b0aa; font-style: italic; display: none; }
+        .show-trans .vi-trans { display: block; }
+
+        /* EXERCISE CARDS */
+        .card { background: white; border-radius: 12px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); border: 1px solid #eee; border-left: 5px solid var(--primary); }
+        .card h3 { margin-top: 0; color: #a04000; border-bottom: 2px solid #fae5d3; padding-bottom: 10px; font-size: 1.1rem; }
+        
+        .question-row { margin-bottom: 20px; padding: 15px; background: #fffbf7; border-radius: 8px; border: 1px solid #f2f2f2; transition: 0.3s; }
+        .question-row.correct { background: #eafaf1; border-color: var(--success); border-left: 4px solid var(--success); }
+        .question-row.wrong { background: #fdedec; border-color: var(--error); border-left: 4px solid var(--error); }
+
+        .q-text { font-weight: 600; margin-bottom: 8px; color: #2c3e50; font-size: 1.05rem; }
+        .q-vi { font-size: 0.9rem; color: #7f8c8d; font-style: italic; margin-bottom: 10px; display: none; }
+        .show-trans .q-vi { display: block; }
+
+        select.ans-select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; background: white; cursor: pointer; outline: none; transition: 0.2s; }
+        select.ans-select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(211, 84, 0, 0.1); }
+
+        .feedback { margin-top: 10px; font-weight: 700; font-size: 0.9rem; min-height: 20px; display: flex; align-items: center; gap: 6px; }
+        .fb-correct { color: var(--success); }
+        .fb-wrong { color: var(--error); }
+        
+        .explanation { background: #f4f6f7; padding: 10px; border-radius: 6px; margin-top: 10px; font-size: 0.9rem; color: #34495e; display: none; border-left: 3px solid #3498db; }
+        .show-trans .explanation { display: block; }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; height: auto; }
+            .sidebar { width: 100%; height: auto; }
+            .nav-scroll { max-height: 200px; }
+            .main { overflow: visible; padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="brand"><i class="fas fa-edit"></i> REVIEW 3 (Full)</div>
+    <div class="nav-scroll" id="navList"></div>
+    <div class="controls">
+        <div class="toggle-row" onclick="toggleTranslation()">
+            <div class="switch" id="transSwitch"></div>
+            <span style="font-weight: 600; font-size: 0.9rem;">Hiển thị Dịch & Giải thích</span>
+        </div>
+        <button class="action-btn btn-check" onclick="checkAll()"><i class="fas fa-check-circle"></i> Chấm điểm (Check)</button>
+        <button class="action-btn btn-reset" onclick="resetSection()"><i class="fas fa-sync-alt"></i> Làm lại (Reset)</button>
+    </div>
+</aside>
+
+<main class="main" id="mainArea">
+    </main>
+
+<script>
+/* ==========================================================================
+   DATA SOURCE - FULL 40 QUESTIONS (LANGUAGE + SKILLS)
+   ========================================================================== */
+const reviewData = [
+    // --- LANGUAGE FOCUS (Pronunciation) ---
+    {
+        id: "pronunciation",
+        title: "I. Pronunciation (Ex 1)",
+        subtitle: "Choose the word with the different pronunciation or stress.",
+        exercises: [
+            {
+                title: "Ex 1a. Choose the word with the underlined part pronounced differently.",
+                qs: [
+                    { q: "1. A. c<u>a</u>reful &nbsp; B. p<u>a</u>tient &nbsp; C. p<u>a</u>rade", vi: "Chọn từ có phần gạch chân phát âm khác.", a: "parade", explain: "c/eə/reful, p/eɪ/tient, p/ə/rade. Đáp án C (/ə/).", opts: ["careful", "patient", "parade"] },
+                    { q: "2. A. t<u>o</u>night &nbsp; B. t<u>i</u>me &nbsp; C. fav<u>ou</u>rite", vi: "Chọn từ có phần gạch chân phát âm khác.", a: "favourite", explain: "t/ə/night, t/aɪ/me, fav/ə/rite. Đáp án B (/aɪ/).", opts: ["tonight", "time", "favourite"] },
+                    { q: "3. A. f<u>ea</u>ture &nbsp; B. cl<u>ea</u>r &nbsp; C. app<u>ea</u>r", vi: "Chọn từ có phần gạch chân phát âm khác.", a: "feature", explain: "f/i:/ture, cl/ɪə/r, app/ɪə/r. Đáp án A (/i:/).", opts: ["feature", "clear", "appear"] }
+                ]
+            },
+            {
+                title: "Ex 1b. Choose the word with a different stress pattern.",
+                qs: [
+                    { q: "4. A. helmet &nbsp; B. transport &nbsp; C. believe", vi: "Chọn từ có trọng âm khác.", a: "believe", explain: "'helmet (1), 'transport (1), be'lieve (2). Đáp án C.", opts: ["helmet", "transport", "believe"] },
+                    { q: "5. A. enjoy &nbsp; B. boring &nbsp; C. arrive", vi: "Chọn từ có trọng âm khác.", a: "boring", explain: "en'joy (2), 'boring (1), ar'rive (2). Đáp án B.", opts: ["enjoy", "boring", "arrive"] }
+                ]
+            }
+        ]
+    },
+    // --- VOCABULARY ---
+    {
+        id: "vocab_signs",
+        title: "II. Vocabulary (Ex 2)",
+        subtitle: "Write the phrases under the road signs.",
+        exercises: [
+            {
+                title: "Ex 2. Match the signs with their meanings.",
+                qs: [
+                    { q: "1. Sign: 🚫 (Arrow pointing left with a slash)", vi: "Biển báo cấm rẽ trái.", a: "No left turn", explain: "Biển cấm rẽ trái.", opts: ["No left turn", "Walking only", "School ahead", "Turn right ahead"] },
+                    { q: "2. Sign: 🚶 (Blue circle with walking person)", vi: "Biển báo dành cho người đi bộ.", a: "Walking only", explain: "Đường dành riêng cho người đi bộ.", opts: ["Walking only", "No left turn", "School ahead", "Road work"] },
+                    { q: "3. Sign: ↪️ (Blue circle with right arrow)", vi: "Biển báo hướng dẫn rẽ phải.", a: "Turn right ahead", explain: "Hướng đi phải theo: rẽ phải.", opts: ["Turn right ahead", "Walking only", "No left turn", "School ahead"] }
+                ]
+            }
+        ]
+    },
+    {
+        id: "vocab_fill",
+        title: "II. Vocabulary (Ex 3)",
+        subtitle: "Fill in each blank with a suitable word from the box.",
+        exercises: [
+            {
+                title: "Ex 3. Words: shocking, feast, Easter, fantasy, violent.",
+                qs: [
+                    { q: "1. A ______ is a special meal with very good food.", vi: "Một ______ là bữa ăn đặc biệt với đồ ăn ngon.", a: "feast", explain: "Feast: bữa tiệc/yến tiệc.", opts: ["feast", "shocking", "Easter", "fantasy", "violent"] },
+                    { q: "2. This documentary has some ______ facts about a poor country.", vi: "Phim tài liệu này có những sự thật ______ về một nước nghèo.", a: "shocking", explain: "Shocking: gây sốc.", opts: ["shocking", "feast", "Easter", "fantasy", "violent"] },
+                    { q: "3. Many children like ______ because they can paint and search for chocolate eggs.", vi: "Nhiều trẻ em thích ______ vì được vẽ và tìm trứng sô cô la.", a: "Easter", explain: "Easter: Lễ Phục sinh (gắn liền với trứng).", opts: ["Easter", "feast", "shocking", "fantasy", "violent"] },
+                    { q: "4. In a ______ film, you can see fairies, dragons, ghosts...", vi: "Trong phim ______, bạn có thể thấy tiên, rồng, ma...", a: "fantasy", explain: "Fantasy: giả tưởng.", opts: ["fantasy", "feast", "shocking", "Easter", "violent"] },
+                    { q: "5. You shouldn't watch this film because it's ______. There are many fighting scenes.", vi: "Không nên xem phim này vì nó ______. Có nhiều cảnh đánh nhau.", a: "violent", explain: "Violent: bạo lực.", opts: ["violent", "feast", "shocking", "Easter", "fantasy"] }
+                ]
+            }
+        ]
+    },
+    // --- GRAMMAR ---
+    {
+        id: "grammar_error",
+        title: "III. Grammar (Ex 4)",
+        subtitle: "Find the incorrect underlined part.",
+        exercises: [
+            {
+                title: "Ex 4. Identify the mistake.",
+                qs: [
+                    { q: "1. Did you <u>walk</u> to <u>the</u> supermarket? Yes, I <u>do</u>.", vi: "Lỗi sai ở đâu?", a: "C (do)", explain: "Câu hỏi quá khứ 'Did', trả lời phải là 'I did'.", opts: ["A (walk)", "B (the)", "C (do)"] },
+                    { q: "2. Though he <u>rode</u> a motorcycle, <u>but</u> he didn't wear a <u>helmet</u>.", vi: "Lỗi sai ở đâu?", a: "B (but)", explain: "Trong tiếng Anh, 'Though' không đi cùng 'but'.", opts: ["A (rode)", "B (but)", "C (helmet)"] },
+                    { q: "3. There <u>is</u> a red light, so you <u>should</u> cross the road. It's dangerous.", vi: "Lỗi sai ở đâu?", a: "B (should)", explain: "Đèn đỏ thì KHÔNG NÊN qua đường (shouldn't).", opts: ["A (is)", "B (should)", "C (dangerous)"] },
+                    { q: "4. <u>Will</u> Lan <u>to</u> attend the music festival <u>this</u> Sunday?", vi: "Lỗi sai ở đâu?", a: "B (to)", explain: "Sau 'Will' là động từ nguyên thể không 'to' (attend).", opts: ["A (Will)", "B (to)", "C (this)"] },
+                    { q: "5. The film <u>was</u> boring. <u>However</u> she watched it to the end.", vi: "Lỗi sai ở đâu?", a: "B (However)", explain: "Dùng 'However' để nối 2 câu cần dấu chấm câu, ở đây là mệnh đề nhượng bộ -> 'Although'.", opts: ["A (was)", "B (However)", "C (watched)"] }
+                ]
+            }
+        ]
+    },
+    {
+        id: "grammar_rewrite",
+        title: "III. Grammar (Ex 5)",
+        subtitle: "Rewrite the sentences.",
+        exercises: [
+            {
+                title: "Ex 5. Rewrite sentences with same meaning.",
+                qs: [
+                    { q: "1. The distance from my house to my school is about five kilometres. (IT)", vi: "Viết lại với IT: Khoảng cách từ nhà đến trường là...", a: "It is about five kilometres from my house to my school.", explain: "Cấu trúc: It is + distance + from... to...", opts: ["It is about five kilometres from my house to my school.", "It has five kilometres from my house to my school.", "It is distance five kilometres from my house to my school."] },
+                    { q: "2. What is the distance between Ha Noi and Hai Phong? (HOW)", vi: "Viết lại với HOW: Khoảng cách...", a: "How far is it from Ha Noi to Hai Phong?", explain: "Cấu trúc hỏi khoảng cách: How far is it from... to...", opts: ["How far is it from Ha Noi to Hai Phong?", "How distance is it from Ha Noi to Hai Phong?", "How long is it from Ha Noi to Hai Phong?"] },
+                    { q: "3. He was tired, but he still performed the lion dance. (ALTHOUGH)", vi: "Viết lại với ALTHOUGH: Mặc dù mệt...", a: "Although he was tired, he still performed the lion dance.", explain: "Although + S + V, S + V.", opts: ["Although he was tired, he still performed the lion dance.", "Although he was tired, but he performed the lion dance.", "He performed the lion dance although he is tired."] },
+                    { q: "4. Walking here is dangerous because this lane is for cycling only. (SHOULDN'T)", vi: "Viết lại với SHOULDN'T: Bạn không nên...", a: "You shouldn't walk here because this lane is for cycling only.", explain: "Shouldn't + V (khuyên ngăn).", opts: ["You shouldn't walk here because this lane is for cycling only.", "You shouldn't walking here because this lane is for cycling only.", "You shouldn't walk here so this lane is for cycling only."] },
+                    { q: "5. My sister lives far away, but she comes back home every Tet. (THOUGH)", vi: "Viết lại với THOUGH: Mặc dù chị tôi sống xa...", a: "Though my sister lives far away, she comes back home every Tet.", explain: "Though tương tự Although.", opts: ["Though my sister lives far away, she comes back home every Tet.", "Though my sister lives far away, but she comes back home.", "My sister comes back home though she live far away."] }
+                ]
+            }
+        ]
+    },
+    // --- SKILLS READING (5 Câu) ---
+    {
+        id: "reading",
+        title: "IV. Reading (Skills 1)",
+        subtitle: "Read the passage about Landslides.",
+        dialogue: [
+            { c: "Text", en: "Landslides are the mass movement of rocks or earth down a slope. Landslides occur more frequently in some mountainous areas. They may come suddenly after a storm or heavy rain. When you hear a warning about a landslide in your area, you should do the following:\n- Follow the instructions about emergency information given by authorities.\n- Go to a public shelter if you feel it is unsafe to remain in your home.\n- Listen to unusual sounds, such as trees cracking, or rocks knocking together.\n- Stay away from the slide area. There may be a danger of additional slides.\n- Watch for flooding, which may occur after a landslide.\n- Stay cautious after the storm. Don't do the clean-up until the storm is over.", vi: "Sạt lở đất là sự di chuyển của đất đá xuống dốc. Nó thường xảy ra ở miền núi sau bão hoặc mưa lớn. Khi có cảnh báo: Tuân theo hướng dẫn khẩn cấp. Đến nơi trú ẩn công cộng nếu thấy không an toàn. Lắng nghe âm thanh lạ (cây gãy, đá va). Tránh xa khu vực sạt lở. Đề phòng lũ lụt. Giữ cảnh giác và chưa dọn dẹp ngay." }
+        ],
+        exercises: [
+            {
+                title: "Ex 1. True (T) or False (F).",
+                qs: [
+                    { q: "1. Landslides hardly ever occur in mountainous areas.", vi: "Sạt lở hiếm khi xảy ra ở miền núi.", a: "False", explain: "Sai. Bài đọc: 'occur more frequently in some mountainous areas'.", opts: ["False", "True"] },
+                    { q: "2. You should follow the instructions about landslide emergencies.", vi: "Nên tuân theo hướng dẫn khẩn cấp.", a: "True", explain: "Đúng. Bài đọc: 'Follow the instructions...'", opts: ["True", "False"] },
+                    { q: "3. Avoid going to public shelters as they are unsafe.", vi: "Tránh đến nơi trú ẩn công cộng vì không an toàn.", a: "False", explain: "Sai. Bài đọc: 'Go to a public shelter if you feel it is unsafe to remain in your home'.", opts: ["False", "True"] },
+                    { q: "4. Landslides may occur one after another.", vi: "Sạt lở có thể xảy ra liên tiếp.", a: "True", explain: "Đúng. Bài đọc: 'danger of additional slides'.", opts: ["True", "False"] },
+                    { q: "5. You should stay cautious until the storm is over.", vi: "Nên cảnh giác cho đến khi bão tan.", a: "True", explain: "Đúng. Bài đọc: 'Stay cautious after the storm'.", opts: ["True", "False"] }
+                ]
+            }
+        ]
+    },
+    // --- SKILLS LISTENING (5 Câu) ---
+    {
+        id: "listening",
+        title: "V. Listening (Skills 3)",
+        subtitle: "Listen to the passage about Air Pollution.",
+        dialogue: [
+            { c: "Speaker", en: "The exhaust fumes from vehicles are the main cause of air pollution in our cities. These bad gases can be very harmful for children. Transport is not the only reason why we have pollution. Surprisingly, less pollution today comes from industry than in the past. Nowadays, many bad gases are being released into the air from households.", vi: "Khí thải từ xe cộ là nguyên nhân chính gây ô nhiễm không khí ở đô thị. Khí này rất hại cho trẻ em. Giao thông không phải là lý do duy nhất. Ngạc nhiên là ít ô nhiễm hơn đến từ công nghiệp so với trước kia. Ngày nay, nhiều khí độc thải ra từ các hộ gia đình." }
+        ],
+        exercises: [
+            {
+                title: "Ex 3. Fill in the blanks with no more than TWO words.",
+                qs: [
+                    { q: "1. The exhaust fumes from vehicles are the main cause of ______ in our cities.", vi: "Khí thải xe cộ là nguyên nhân chính gây ______.", a: "air pollution", explain: "Audio: 'cause of air pollution'.", opts: ["air pollution", "traffic jams", "noise", "dust"] },
+                    { q: "2. Bad gases can be very ______ for children.", vi: "Khí xấu rất ______ cho trẻ em.", a: "harmful", explain: "Audio: 'very harmful'.", opts: ["harmful", "good", "safe", "dangerous"] },
+                    { q: "3. Transport is not the only reason why we have ______.", vi: "Giao thông không phải lý do duy nhất ta có ______.", a: "pollution", explain: "Audio: 'have pollution'.", opts: ["pollution", "cars", "buses", "roads"] },
+                    { q: "4. Less pollution today comes from ______ than in the past.", vi: "Ít ô nhiễm hơn đến từ ______ so với trước kia.", a: "industry", explain: "Audio: 'comes from industry'.", opts: ["industry", "factories", "schools", "parks"] },
+                    { q: "5. Bad gases are being released into the air from ______.", vi: "Khí xấu thải ra từ ______.", a: "households", explain: "Audio: 'from households'.", opts: ["households", "trees", "rivers", "mountains"] }
+                ]
+            }
+        ]
+    },
+    // --- SKILLS WRITING (5 Câu) ---
+    {
+        id: "writing",
+        title: "VI. Writing (Skills 4)",
+        subtitle: "Write a paragraph about family shopping habits.",
+        exercises: [
+            {
+                title: "Ex 4. Build sentences from clues.",
+                qs: [
+                    { q: "1. My family / usually / shop / big supermarket / near / house.", vi: "Gia đình tôi thường mua sắm ở siêu thị lớn gần nhà.", a: "My family usually shops at a big supermarket near our house.", explain: "Thêm giới từ 'at', 'near'.", opts: ["My family usually shops at a big supermarket near our house.", "My family usually shop in big supermarket near house.", "My family usually shopping at a big supermarket near our house."] },
+                    { q: "2. It / very convenient / because / it / open / until / late.", vi: "Nó rất tiện vì mở cửa đến khuya.", a: "It is very convenient because it is open until late.", explain: "Thêm động từ 'is'.", opts: ["It is very convenient because it is open until late.", "It very convenient because it open until late.", "It is very convenient because it opens until late."] },
+                    { q: "3. The prices / reasonable / and / affordable.", vi: "Giá cả hợp lý và phải chăng.", a: "The prices are reasonable and affordable.", explain: "Thêm động từ 'are'.", opts: ["The prices are reasonable and affordable.", "The prices is reasonable and affordable.", "The prices reasonable and affordable."] },
+                    { q: "4. The vegetables / and / meat / always / fresh / safe.", vi: "Rau và thịt luôn tươi và an toàn.", a: "The vegetables and meat are always fresh and safe.", explain: "Thêm động từ 'are'.", opts: ["The vegetables and meat are always fresh and safe.", "The vegetables and meat is always fresh and safe.", "The vegetables and meat always fresh and safe."] },
+                    { q: "5. We / really / enjoy / shop / there / every weekend.", vi: "Chúng tôi rất thích mua sắm ở đó mỗi cuối tuần.", a: "We really enjoy shopping there every weekend.", explain: "Enjoy + V-ing.", opts: ["We really enjoy shopping there every weekend.", "We really enjoy shop there every weekend.", "We really enjoy to shop there every weekend."] }
+                ]
+            }
+        ]
+    }
+];
+
+// --- APP LOGIC ---
+let currentIdx = 0;
+let showTranslation = false;
+
+function init() {
+    renderNav();
+    renderSection(0);
+}
+
+function renderNav() {
+    const nav = document.getElementById('navList');
+    nav.innerHTML = '';
+    reviewData.forEach((u, i) => {
+        const div = document.createElement('div');
+        div.className = `nav-item ${i === currentIdx ? 'active' : ''}`;
+        div.innerHTML = `<span>${u.title}</span> <span class="badge">${countQ(u)} câu</span>`;
+        div.onclick = () => { currentIdx = i; renderNav(); renderSection(i); };
+        nav.appendChild(div);
+    });
+}
+
+function countQ(u) { return u.exercises ? u.exercises.reduce((acc, e) => acc + e.qs.length, 0) : 0; }
+
+function renderSection(idx) {
+    const u = reviewData[idx];
+    const main = document.getElementById('mainArea');
+    main.innerHTML = '';
+
+    // Header
+    const hBox = document.createElement('div');
+    hBox.className = 'header-box';
+    hBox.innerHTML = `<h1 class="unit-title">${u.title}</h1><div class="unit-sub">${u.subtitle}</div>`;
+    main.appendChild(hBox);
+
+    // Dialogue/Passage
+    if (u.dialogue) {
+        const contentBox = document.createElement('div');
+        contentBox.className = 'content-box';
+        contentBox.innerHTML = `
+            <div class="box-header">
+                <span><i class="fas fa-book-open"></i> PASSAGE / SCRIPT</span>
+                <button class="play-btn" onclick="speakText('${u.dialogue[0].en.replace(/'/g, "\\'")}')"><i class="fas fa-volume-up"></i> Nghe</button>
+            </div>
+            <div class="box-body">
+                <div>${u.dialogue[0].en}</div>
+                <div class="vi-trans">${u.dialogue[0].vi}</div>
+            </div>
+        `;
+        main.appendChild(contentBox);
+    }
+
+    // Exercises
+    if (u.exercises) {
+        u.exercises.forEach((ex, exIdx) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `<h3>${ex.title}</h3>`;
+            
+            ex.qs.forEach((q, qIdx) => {
+                const row = document.createElement('div');
+                row.className = 'question-row';
+                row.id = `q-${exIdx}-${qIdx}`;
+                
+                // Shuffle options
+                const shuffled = [...q.opts].sort(() => Math.random() - 0.5);
+                const optsHtml = shuffled.map(o => `<option value="${o}">${o}</option>`).join('');
+
+                row.innerHTML = `
+                    <div class="q-text">${q.q}</div>
+                    <div class="q-vi">${q.vi}</div>
+                    ${q.img ? `<img src="${q.img}" class="q-img" alt="Sign">` : ''}
+                    <select class="ans-select" id="ans-${exIdx}-${qIdx}" data-correct="${q.a}">
+                        <option value="">-- Chọn đáp án --</option>
+                        ${optsHtml}
+                    </select>
+                    <div class="feedback" id="fb-${exIdx}-${qIdx}"></div>
+                    <div class="explanation" id="exp-${exIdx}-${qIdx}">💡 ${q.explain}</div>
+                `;
+                card.appendChild(row);
+            });
+            main.appendChild(card);
+        });
+    }
+    updateTransVisibility();
+}
+
+function toggleTranslation() {
+    showTranslation = !showTranslation;
+    const btn = document.querySelector('.toggle-row');
+    if(showTranslation) btn.classList.add('active'); else btn.classList.remove('active');
+    updateTransVisibility();
+}
+
+function updateTransVisibility() {
+    const main = document.getElementById('mainArea');
+    if(showTranslation) main.classList.add('show-trans'); else main.classList.remove('show-trans');
+}
+
+function checkAll() {
+    const u = reviewData[currentIdx];
+    if(!u.exercises) return;
+    let total = 0, correct = 0;
+    
+    u.exercises.forEach((ex, exIdx) => {
+        ex.qs.forEach((q, qIdx) => {
+            total++;
+            const row = document.getElementById(`q-${exIdx}-${qIdx}`);
+            const sel = document.getElementById(`ans-${exIdx}-${qIdx}`);
+            const fb = document.getElementById(`fb-${exIdx}-${qIdx}`);
+            const userAns = sel.value;
+            
+            row.classList.remove('correct', 'wrong');
+            if(userAns === q.a) {
+                correct++;
+                row.classList.add('correct');
+                fb.innerHTML = `<span class="fb-correct"><i class="fas fa-check"></i> Chính xác!</span>`;
+            } else {
+                row.classList.add('wrong');
+                fb.innerHTML = `<span class="fb-wrong"><i class="fas fa-times"></i> Sai rồi. Đáp án đúng: ${q.a}</span>`;
+            }
+        });
+    });
+    alert(`Bạn đã làm đúng ${correct}/${total} câu.`);
+}
+
+function resetSection() { renderSection(currentIdx); }
+
+function speakText(text) {
+    window.speechSynthesis.cancel();
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = 'en-US';
+    utt.rate = 0.9;
+    window.speechSynthesis.speak(utt);
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
